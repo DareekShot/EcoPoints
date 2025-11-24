@@ -1,0 +1,124 @@
+@startuml ecopoints_db
+hide circle
+skinparam linetype ortho
+
+entity "usuario" as usuario {
+  *id_usuario : int <<PK>>
+  nombre : varchar
+  correo : varchar
+  contrasena : varchar
+  rol : varchar <<usuario,empresa,admin>>
+  puntos_acumulados : int
+}
+
+entity "membresia" as membresia {
+  *id_membresia : int <<PK>>
+  nombre : varchar
+  tipo : varchar <<usuario,empresa>>
+  precio : decimal
+  duracion_dias : int
+  beneficios : text
+}
+
+entity "usuario_membresia" as usuario_membresia {
+  *id_usuario_membresia : int <<PK>>
+  usuario_id : int <<FK>>
+  membresia_id : int <<FK>>
+  fecha_inicio : date
+  fecha_fin : date
+}
+
+entity "reciclaje" as reciclaje {
+  *id_reciclaje : int <<PK>>
+  usuario_id : int <<FK>>
+  tipo_material : varchar
+  peso_kg : decimal
+  puntos_obtenidos : int
+  evidencia_url : varchar
+  fecha : date
+}
+
+entity "premio" as premio {
+  *id_premio : int <<PK>>
+  nombre : varchar
+  descripcion : varchar
+  categoria : varchar
+  empresa : varchar
+  puntos_requeridos : int
+  imagen_url : varchar
+}
+
+entity "canje" as canje {
+  *id_canje : int <<PK>>
+  usuario_id : int <<FK>>
+  premio_id : int <<FK>>
+  codigo_canje : varchar
+  puntos_utilizados : int
+  fecha : date
+}
+
+entity "comprobante" as comprobante {
+  *id_comprobante : int <<PK>>
+  canje_id : int <<FK>>
+  codigo_qr : varchar
+  fecha_emision : date
+}
+
+entity "insignia" as insignia {
+  *id_insignia : int <<PK>>
+  nombre : varchar
+  descripcion : varchar
+  condicion : varchar
+  icono_url : varchar
+}
+
+entity "usuario_insignia" as usuario_insignia {
+  *id_usuario_insignia : int <<PK>>
+  usuario_id : int <<FK>>
+  insignia_id : int <<FK>>
+  fecha_obtenida : date
+}
+
+entity "publicacion" as publicacion {
+  *id_publicacion : int <<PK>>
+  usuario_id : int <<FK>>
+  contenido : text
+  imagen_url : varchar
+  puntos_generados : int
+  fecha : date
+}
+
+entity "comentario" as comentario {
+  *id_comentario : int <<PK>>
+  publicacion_id : int <<FK>>
+  usuario_id : int <<FK>>
+  contenido : text
+  fecha : date
+}
+
+entity "reaccion" as reaccion {
+  *id_reaccion : int <<PK>>
+  publicacion_id : int <<FK>>
+  usuario_id : int <<FK>>
+  tipo : varchar <<like,eco,comentario>>
+  fecha : date
+}
+
+usuario ||--o{ reciclaje
+usuario ||--o{ canje
+usuario ||--o{ usuario_membresia
+membresia ||--o{ usuario_membresia
+premio ||--o{ canje
+canje ||--|| comprobante
+
+usuario ||--o{ publicacion
+publicacion ||--o{ comentario
+publicacion ||--o{ reaccion
+
+usuario ||--o{ usuario_insignia
+insignia ||--o{ usuario_insignia
+
+usuario ||--o{ comentario
+usuario ||--o{ reaccion
+
+@enduml

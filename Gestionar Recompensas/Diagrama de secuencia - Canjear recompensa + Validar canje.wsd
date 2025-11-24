@@ -1,0 +1,78 @@
+@startuml ""
+autonumber
+
+actor Usuario
+actor AdministradorEcoPoints
+boundary PantallaCanje
+control ControladorRecompensa
+control AplicacionRecompensa
+database RepositorioRecompensa
+entity EntidadCanje
+
+Usuario -> PantallaCanje : canjearRecompensa(id)
+activate PantallaCanje
+
+PantallaCanje -> ControladorRecompensa : canjear(id, usuario)
+activate ControladorRecompensa
+
+ControladorRecompensa -> AplicacionRecompensa : procesarCanje(id, usuario)
+activate AplicacionRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : obtener(id)
+activate RepositorioRecompensa
+RepositorioRecompensa --> AplicacionRecompensa : recompensa
+deactivate RepositorioRecompensa
+
+AplicacionRecompensa -> EntidadCanje : crear(usuario, recompensa)
+activate EntidadCanje
+EntidadCanje --> AplicacionRecompensa : canjePendiente
+deactivate EntidadCanje
+
+AplicacionRecompensa -> RepositorioRecompensa : guardarCanje(canjePendiente)
+activate RepositorioRecompensa
+RepositorioRecompensa --> AplicacionRecompensa : guardado
+deactivate RepositorioRecompensa
+
+AplicacionRecompensa --> ControladorRecompensa : canjeEnRevision
+deactivate AplicacionRecompensa
+
+ControladorRecompensa --> PantallaCanje : mostrarEstado("Pendiente de validación")
+deactivate ControladorRecompensa
+
+PantallaCanje --> Usuario : canjeRegistrado
+deactivate PantallaCanje
+
+'-------------------------
+' VALIDACIÓN
+'-------------------------
+AdministradorEcoPoints -> ControladorRecompensa : validarCanje(idCanje)
+activate ControladorRecompensa
+
+ControladorRecompensa -> AplicacionRecompensa : validar(idCanje)
+activate AplicacionRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : obtenerCanje(idCanje)
+activate RepositorioRecompensa
+RepositorioRecompensa --> AplicacionRecompensa : canje
+deactivate RepositorioRecompensa
+
+alt Canje válido
+    AplicacionRecompensa -> RepositorioRecompensa : actualizarEstado(idCanje,"Aprobado")
+    activate RepositorioRecompensa
+    RepositorioRecompensa --> AplicacionRecompensa : actualizado
+    deactivate RepositorioRecompensa
+else Canje inválido
+    AplicacionRecompensa --> ControladorRecompensa : error("Canje rechazado")
+    ControladorRecompensa --> AdministradorEcoPoints : mostrarError
+    deactivate AplicacionRecompensa
+    deactivate ControladorRecompensa
+    return
+end
+
+AplicacionRecompensa --> ControladorRecompensa : canjeValidado
+deactivate AplicacionRecompensa
+
+ControladorRecompensa --> AdministradorEcoPoints : mostrarConfirmacion
+deactivate ControladorRecompensa
+
+@enduml

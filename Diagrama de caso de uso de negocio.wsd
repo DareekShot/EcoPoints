@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam usecase {
+  BackgroundColor #C7F4FF
+  BorderColor #7A1631
+  StereotypeFontColor #2E7D32
+}
+skinparam actor {
+  BackgroundColor #C7F4FF
+  BorderColor #7A1631
+  StereotypeFontColor #2E7D32
+}
+skinparam Arrow {
+  Color #7A1631
+}
+
+actor/ "Usuario" as U
+actor/ "Empresa" as E
+actor/ "Administrador" as A
+actor/ "Pasarela de Pago" as PP
+
+rectangle "EcoPoints (Negocio)" {
+
+  usecase/ "Gestionar Usuarios" as CU1
+  usecase/ "Gestionar Membresías" as CU2
+  usecase/ "Registrar Actividades\nde Reciclaje" as CU3
+  usecase/ "Gestionar Recompensas" as CU4
+  usecase/ "Monitorear Impacto\nAmbiental" as CU5
+  usecase/ "Fomentar Interacción\ny Comunidad" as CU6
+
+}
+
+U --> CU1
+U --> CU2
+U --> CU3
+U --> CU4
+U --> CU5
+U --> CU6
+
+E --> CU1
+E --> CU2
+E --> CU4
+E --> CU5
+
+PP -up-> CU2
+
+A -up-> CU1
+A -up-> CU5
+
+
+@enduml

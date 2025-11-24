@@ -1,0 +1,45 @@
+@startuml ""
+autonumber
+
+actor Usuario
+boundary PantallaRecuperacion
+control ControladorUsuario
+control AplicacionUsuario
+database RepositorioUsuario
+entity EntidadUsuario
+boundary ServicioCorreo
+
+Usuario -> PantallaRecuperacion : solicitarRecuperacion(correo)
+activate PantallaRecuperacion
+
+PantallaRecuperacion -> ControladorUsuario : solicitarRecuperacion(correo)
+activate ControladorUsuario
+
+ControladorUsuario -> AplicacionUsuario : solicitarRecuperacion(correo)
+activate AplicacionUsuario
+
+AplicacionUsuario -> RepositorioUsuario : obtenerPorCorreo(correo)
+activate RepositorioUsuario
+RepositorioUsuario --> AplicacionUsuario : usuarioEncontrado
+deactivate RepositorioUsuario
+
+AplicacionUsuario -> EntidadUsuario : generarCodigoRecuperacion()
+activate EntidadUsuario
+EntidadUsuario --> AplicacionUsuario : codigoGenerado
+deactivate EntidadUsuario
+
+AplicacionUsuario -> ServicioCorreo : enviarCorreoRecuperacion(correo, codigo)
+activate ServicioCorreo
+ServicioCorreo --> AplicacionUsuario : enviado
+deactivate ServicioCorreo
+
+AplicacionUsuario --> ControladorUsuario : solicitudProcesada
+deactivate AplicacionUsuario
+
+ControladorUsuario --> PantallaRecuperacion : codigoEnviado
+deactivate ControladorUsuario
+
+PantallaRecuperacion --> Usuario : mostrarMensaje("Código enviado")
+deactivate PantallaRecuperacion
+
+@enduml

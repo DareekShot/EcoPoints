@@ -1,0 +1,54 @@
+@startuml ""
+autonumber
+
+actor Empresa
+boundary PantallaRecompensa
+control ControladorRecompensa
+control AplicacionRecompensa
+database RepositorioRecompensa
+entity EntidadRecompensa
+
+Empresa -> PantallaRecompensa : editarRecompensa(id, nuevosDatos)
+activate PantallaRecompensa
+
+PantallaRecompensa -> ControladorRecompensa : editarRecompensa(id, nuevosDatos)
+activate ControladorRecompensa
+
+ControladorRecompensa -> AplicacionRecompensa : editarRecompensa(id, nuevosDatos)
+activate AplicacionRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : obtener(id)
+activate RepositorioRecompensa
+RepositorioRecompensa --> AplicacionRecompensa : recompensaActual
+deactivate RepositorioRecompensa
+
+AplicacionRecompensa -> EntidadRecompensa : actualizarDatos(nuevosDatos)
+activate EntidadRecompensa
+EntidadRecompensa --> AplicacionRecompensa : datosActualizados
+deactivate EntidadRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : guardarCambios(id, datosActualizados)
+activate RepositorioRecompensa
+
+alt Error al guardar
+    RepositorioRecompensa --> AplicacionRecompensa : error
+    AplicacionRecompensa --> ControladorRecompensa : errorInterno
+    ControladorRecompensa --> PantallaRecompensa : mostrarError("No se pudo actualizar")
+    PantallaRecompensa --> Empresa : fallaEdicion
+    deactivate RepositorioRecompensa
+    return
+else OK
+    RepositorioRecompensa --> AplicacionRecompensa : actualizado
+end
+deactivate RepositorioRecompensa
+
+AplicacionRecompensa --> ControladorRecompensa : edicionExitosa
+deactivate AplicacionRecompensa
+
+ControladorRecompensa --> PantallaRecompensa : confirmarEdicion
+deactivate ControladorRecompensa
+
+PantallaRecompensa --> Empresa : recompensaActualizada
+deactivate PantallaRecompensa
+
+@enduml

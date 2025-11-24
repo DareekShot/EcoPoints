@@ -1,0 +1,39 @@
+@startuml ""
+autonumber
+
+actor Usuario
+boundary PantallaLogin
+control ControladorUsuario
+control AplicacionUsuario
+database RepositorioUsuario
+entity EntidadUsuario
+
+Usuario -> PantallaLogin : iniciarSesion(correo, contraseña)
+activate PantallaLogin
+
+PantallaLogin -> ControladorUsuario : iniciarSesion(correo, contraseña)
+activate ControladorUsuario
+
+ControladorUsuario -> AplicacionUsuario : iniciarSesion(correo, contraseña)
+activate AplicacionUsuario
+
+AplicacionUsuario -> RepositorioUsuario : obtenerPorCorreo(correo)
+activate RepositorioUsuario
+RepositorioUsuario --> AplicacionUsuario : usuarioEncontrado
+deactivate RepositorioUsuario
+
+AplicacionUsuario -> EntidadUsuario : validarContraseña(contraseña)
+activate EntidadUsuario
+EntidadUsuario --> AplicacionUsuario : contraseñaValida
+deactivate EntidadUsuario
+
+AplicacionUsuario --> ControladorUsuario : accesoConcedido
+deactivate AplicacionUsuario
+
+ControladorUsuario --> PantallaLogin : accesoConcedido
+deactivate ControladorUsuario
+
+PantallaLogin --> Usuario : mostrarDashboard
+deactivate PantallaLogin
+
+@enduml

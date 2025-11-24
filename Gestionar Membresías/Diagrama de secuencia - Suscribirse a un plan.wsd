@@ -1,0 +1,63 @@
+@startuml ""
+autonumber
+
+actor Usuario
+actor Empresa
+boundary PantallaMembresia
+control ControladorMembresia
+control AplicacionMembresia
+database RepositorioMembresia
+actor PasarelaPago
+
+Usuario -> PantallaMembresia : seleccionarPlan(plan)
+Empresa -> PantallaMembresia : seleccionarPlan(plan)
+activate PantallaMembresia
+
+PantallaMembresia -> ControladorMembresia : suscribirse(plan, datosCliente)
+activate ControladorMembresia
+
+ControladorMembresia -> AplicacionMembresia : procesarSuscripcion(plan, datosCliente)
+activate AplicacionMembresia
+
+AplicacionMembresia -> PasarelaPago : procesarPago(monto)
+activate PasarelaPago
+
+alt Pago aprobado
+    PasarelaPago --> AplicacionMembresia : pagoAprobado
+else Pago rechazado
+    PasarelaPago --> AplicacionMembresia : pagoDenegado
+    AplicacionMembresia --> ControladorMembresia : errorPago
+    ControladorMembresia --> PantallaMembresia : mostrarError("Pago rechazado")
+    PantallaMembresia --> Usuario : falloSuscripcion
+    PantallaMembresia --> Empresa : falloSuscripcion
+    return
+end
+deactivate PasarelaPago
+
+AplicacionMembresia -> RepositorioMembresia : guardarSuscripcion(cliente, plan)
+activate RepositorioMembresia
+
+alt Error al guardar
+    RepositorioMembresia --> AplicacionMembresia : error
+    AplicacionMembresia --> ControladorMembresia : errorInterno
+    ControladorMembresia --> PantallaMembresia : mostrarError("No se pudo guardar la suscripción")
+    PantallaMembresia --> Usuario : falloSuscripcion
+    PantallaMembresia --> Empresa : falloSuscripcion
+    deactivate RepositorioMembresia
+    return
+else Éxito
+    RepositorioMembresia --> AplicacionMembresia : confirmado
+end
+deactivate RepositorioMembresia
+
+AplicacionMembresia --> ControladorMembresia : suscripcionExitosa
+deactivate AplicacionMembresia
+
+ControladorMembresia --> PantallaMembresia : mostrarConfirmacion
+deactivate ControladorMembresia
+
+PantallaMembresia --> Usuario : suscripcionActiva
+PantallaMembresia --> Empresa : suscripcionActiva
+deactivate PantallaMembresia
+
+@enduml

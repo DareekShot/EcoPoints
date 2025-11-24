@@ -1,0 +1,68 @@
+@startuml ""
+autonumber
+
+actor Usuario
+actor Empresa
+boundary PantallaCambioPlan
+control ControladorMembresia
+control AplicacionMembresia
+database RepositorioMembresia
+actor PasarelaPago
+
+Usuario -> PantallaCambioPlan : seleccionarNuevoPlan(planNuevo)
+Empresa -> PantallaCambioPlan : seleccionarNuevoPlan(planNuevo)
+activate PantallaCambioPlan
+
+PantallaCambioPlan -> ControladorMembresia : cambiarPlan(planNuevo)
+activate ControladorMembresia
+
+ControladorMembresia -> AplicacionMembresia : cambiarPlan(planNuevo, cliente)
+activate AplicacionMembresia
+
+AplicacionMembresia -> RepositorioMembresia : obtenerPlanActual(cliente)
+activate RepositorioMembresia
+RepositorioMembresia --> AplicacionMembresia : planActual
+deactivate RepositorioMembresia
+
+AplicacionMembresia -> PasarelaPago : procesarPagoDiferencia()
+activate PasarelaPago
+
+alt Pago aprobado
+    PasarelaPago --> AplicacionMembresia : pagoValidado
+else Pago rechazado
+    PasarelaPago --> AplicacionMembresia : pagoDenegado
+    AplicacionMembresia --> ControladorMembresia : errorPago
+    ControladorMembresia --> PantallaCambioPlan : mostrarError("Pago adicional rechazado")
+    PantallaCambioPlan --> Usuario : cambioFallido
+    PantallaCambioPlan --> Empresa : cambioFallido
+    return
+end
+deactivate PasarelaPago
+
+AplicacionMembresia -> RepositorioMembresia : actualizarPlan(cliente, planNuevo)
+activate RepositorioMembresia
+
+alt Error al actualizar
+    RepositorioMembresia --> AplicacionMembresia : error
+    AplicacionMembresia --> ControladorMembresia : errorInterno
+    ControladorMembresia --> PantallaCambioPlan : mostrarError("No se pudo actualizar el plan")
+    PantallaCambioPlan --> Usuario : cambioFallido
+    PantallaCambioPlan --> Empresa : cambioFallido
+    deactivate RepositorioMembresia
+    return
+else Éxito
+    RepositorioMembresia --> AplicacionMembresia : actualizado
+end
+deactivate RepositorioMembresia
+
+AplicacionMembresia --> ControladorMembresia : cambioExitoso
+deactivate AplicacionMembresia
+
+ControladorMembresia --> PantallaCambioPlan : mostrarExito
+deactivate ControladorMembresia
+
+PantallaCambioPlan --> Usuario : planActualizado
+PantallaCambioPlan --> Empresa : planActualizado
+deactivate PantallaCambioPlan
+
+@enduml

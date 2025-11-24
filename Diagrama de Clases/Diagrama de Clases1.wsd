@@ -1,0 +1,56 @@
+@startuml Recompensas_Canjes
+skinparam classAttributeIconSize 0
+
+package "modulo_recompensas" {
+
+  class premio {
+    +id_premio: int
+    +nombre: string
+    +descripcion: string
+    +categoria: string
+    +empresa: string
+    +puntos_requeridos: int
+    +imagen_url: string
+  }
+
+  class usuario {
+    +id_usuario: int
+    +nombre: string
+    +correo: string
+    +puntos_acumulados: int
+  }
+
+  class canje {
+    +id_canje: int
+    +fecha: date
+    +codigo_canje: string
+    +puntos_utilizados: int
+  }
+
+  class comprobante {
+    +id_comprobante: int
+    +codigo_qr: string
+    +fecha_emision: date
+  }
+
+  class canje_controller {
+    +validar_puntos()
+    +registrar_canje()
+    +generar_comprobante()
+  }
+
+  class recompensa_service {
+    +obtener_catalogo()
+    +obtener_premio()
+    +procesar_canje()
+  }
+
+  usuario "1" --> "*" canje : realiza >
+  premio "1" --> "*" canje : es_canjeado_en >
+  canje "1" --> "1" comprobante : genera >
+  canje_controller ..> recompensa_service
+  canje_controller ..> usuario
+  canje_controller ..> premio
+
+}
+@enduml

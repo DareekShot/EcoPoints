@@ -1,0 +1,44 @@
+@startuml ""
+autonumber
+
+actor Usuario
+boundary PantallaRegistro
+control ControladorUsuario
+control AplicacionUsuario
+database RepositorioUsuario
+entity EntidadUsuario
+
+Usuario -> PantallaRegistro : registrar(nombre, correo, contraseña)
+activate PantallaRegistro
+
+PantallaRegistro -> ControladorUsuario : registrar(nombre, correo, contraseña)
+activate ControladorUsuario
+
+ControladorUsuario -> AplicacionUsuario : registrar(nombre, correo, contraseña)
+activate AplicacionUsuario
+
+AplicacionUsuario -> RepositorioUsuario : buscarPorCorreo(correo)
+activate RepositorioUsuario
+RepositorioUsuario --> AplicacionUsuario : resultado
+deactivate RepositorioUsuario
+
+AplicacionUsuario -> EntidadUsuario : crear(nombre, correo, contraseñaEncriptada)
+activate EntidadUsuario
+EntidadUsuario --> AplicacionUsuario : usuarioCreado
+deactivate EntidadUsuario
+
+AplicacionUsuario -> RepositorioUsuario : guardar(usuarioCreado)
+activate RepositorioUsuario
+RepositorioUsuario --> AplicacionUsuario : confirmado
+deactivate RepositorioUsuario
+
+AplicacionUsuario --> ControladorUsuario : registroExitoso
+deactivate AplicacionUsuario
+
+ControladorUsuario --> PantallaRegistro : registroExitoso
+deactivate ControladorUsuario
+
+PantallaRegistro --> Usuario : cuentaCreada
+deactivate PantallaRegistro
+
+@enduml

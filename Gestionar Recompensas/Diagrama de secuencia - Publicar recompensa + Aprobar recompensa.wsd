@@ -1,0 +1,73 @@
+@startuml ""
+autonumber
+
+actor Empresa
+actor AdministradorEcoPoints
+boundary PantallaRecompensa
+control ControladorRecompensa
+control AplicacionRecompensa
+database RepositorioRecompensa
+entity EntidadRecompensa
+
+Empresa -> PantallaRecompensa : publicarRecompensa(datos)
+activate PantallaRecompensa
+
+PantallaRecompensa -> ControladorRecompensa : publicarRecompensa(datos)
+activate ControladorRecompensa
+
+ControladorRecompensa -> AplicacionRecompensa : registrarRecompensa(datos)
+activate AplicacionRecompensa
+
+AplicacionRecompensa -> EntidadRecompensa : crear(datos)
+activate EntidadRecompensa
+EntidadRecompensa --> AplicacionRecompensa : recompensaNueva
+deactivate EntidadRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : guardar(recompensaNueva)
+activate RepositorioRecompensa
+RepositorioRecompensa --> AplicacionRecompensa : guardado
+deactivate RepositorioRecompensa
+
+AplicacionRecompensa --> ControladorRecompensa : recompensaPendienteAprobacion
+deactivate AplicacionRecompensa
+
+ControladorRecompensa --> PantallaRecompensa : mostrarEstado("Pendiente de aprobación")
+deactivate ControladorRecompensa
+
+PantallaRecompensa --> Empresa : recompensaRegistrada
+deactivate PantallaRecompensa
+
+'-----------------------
+' APROBAR RECOMPENSA
+'-----------------------
+AdministradorEcoPoints -> ControladorRecompensa : aprobarRecompensa(id)
+activate ControladorRecompensa
+
+ControladorRecompensa -> AplicacionRecompensa : aprobarRecompensa(id)
+activate AplicacionRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : obtener(id)
+activate RepositorioRecompensa
+RepositorioRecompensa --> AplicacionRecompensa : recompensa
+deactivate RepositorioRecompensa
+
+alt Recompensa válida
+    AplicacionRecompensa -> RepositorioRecompensa : actualizarEstado(id,"Aprobada")
+    activate RepositorioRecompensa
+    RepositorioRecompensa --> AplicacionRecompensa : actualizado
+    deactivate RepositorioRecompensa
+else Recompensa rechazada
+    AplicacionRecompensa --> ControladorRecompensa : error("Recompensa rechazada")
+    ControladorRecompensa --> AdministradorEcoPoints : notificarRechazo
+    deactivate AplicacionRecompensa
+    deactivate ControladorRecompensa
+    return
+end
+
+AplicacionRecompensa --> ControladorRecompensa : recompensaAprobada
+deactivate AplicacionRecompensa
+
+ControladorRecompensa --> AdministradorEcoPoints : mostrarConfirmacion
+deactivate ControladorRecompensa
+
+@enduml

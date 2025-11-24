@@ -1,0 +1,69 @@
+@startuml ""
+|Usuario|
+start
+:Accede al módulo de Gestión de Usuarios;
+
+if (¿Desea registrarse?) then (Sí)
+    :Ingresar datos personales;
+
+    |EcoPoints (Negocio)|
+    :Validar que el correo no exista;
+
+    if (Correo ya existe?) then (Sí)
+        :Mostrar mensaje "Correo ya registrado";
+
+    else (No)
+        :Crear la cuenta del nuevo usuario;
+
+        |Administrador|
+        :Revisar cuenta creada (opcional);
+        :Aprobar validación inicial;
+
+        |Usuario|
+        :Recibir confirmación de registro;
+    endif
+
+elseif (¿Desea iniciar sesión?) then (Sí)
+    |Usuario|
+    :Ingresar correo y contraseña;
+
+    |EcoPoints (Negocio)|
+    :Validar credenciales;
+
+    if (Credenciales válidas?) then (Sí)
+        :Permitir acceso;
+
+        |Usuario|
+        :Acceder a la plataforma;
+    else (No)
+        :Mostrar mensaje "Credenciales inválidas";
+    endif
+
+elseif (¿Desea recuperar contraseña?) then (Sí)
+    |Usuario|
+    :Ingresar correo asociado;
+
+    |EcoPoints (Negocio)|
+    :Verificar existencia del usuario;
+
+    if (Usuario existe?) then (Sí)
+        :Generar código de recuperación;
+
+        |Servicio Externo de Correo|
+        :Enviar correo con código de recuperación;
+
+        |Usuario|
+        :Recibir mensaje de recuperación;
+
+    else (No)
+        |EcoPoints (Negocio)|
+        :Mostrar mensaje "Correo no registrado";
+    endif
+
+else (Salir)
+    |Usuario|
+    stop
+endif
+
+stop
+@enduml

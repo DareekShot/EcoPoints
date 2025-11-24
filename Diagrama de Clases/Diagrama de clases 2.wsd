@@ -1,0 +1,71 @@
+@startuml Gamificacion
+skinparam classAttributeIconSize 0
+
+package "modulo_gamificacion" {
+
+  class usuario {
+    +id_usuario: int
+    +nombre: string
+    +foto_url: string
+    +puntos_acumulados: int
+  }
+
+  class insignia {
+    +id_insignia: int
+    +nombre: string
+    +descripcion: string
+    +condicion: string
+    +icono_url: string
+  }
+
+  class usuario_insignia {
+    +id_usuario_insignia: int
+    +fecha_obtenida: date
+  }
+
+  class publicacion {
+    +id_publicacion: int
+    +contenido: string
+    +imagen_url: string
+    +fecha: date
+    +puntos_generados: int
+  }
+
+  class comentario {
+    +id_comentario: int
+    +contenido: string
+    +fecha: date
+  }
+
+  class reaccion {
+    +id_reaccion: int
+    +tipo: string  <<like, eco, comentario>>
+    +fecha: date
+  }
+
+  class ranking_service {
+    +calcular_top10()
+    +obtener_posicion_usuario()
+  }
+
+  class gamificacion_service {
+    +asignar_insignias()
+    +registrar_reaccion()
+    +registrar_comentario()
+  }
+
+  usuario "1" --> "*" publicacion : crea >
+  usuario "1" --> "*" comentario : escribe >
+  usuario "1" --> "*" reaccion : realiza >
+  publicacion "1" --> "*" comentario : recibe >
+  publicacion "1" --> "*" reaccion : recibe >
+  usuario "1" --> "*" usuario_insignia : obtiene >
+  usuario_insignia "*" --> "1" insignia : pertenece >
+  ranking_service ..> usuario
+  gamificacion_service ..> usuario
+  gamificacion_service ..> publicacion
+  gamificacion_service ..> comentario
+  gamificacion_service ..> reaccion
+
+}
+@enduml

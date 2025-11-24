@@ -1,0 +1,45 @@
+@startuml ""
+|Usuario|
+start
+:Acceder al módulo de reciclaje;
+:Ingresar tipo y peso del material;
+
+|Punto de Reciclaje|
+:Confirmar recepción del material;
+
+|EcoPoints (Negocio)|
+:Validar punto de entrega;
+
+if (Punto válido?) then (Sí)
+
+    |Usuario|
+    :Subir evidencia (foto);
+
+    |EcoPoints (Negocio)|
+    :Validar evidencia;
+
+    if (Evidencia válida?) then (Sí)
+        :Calcular puntos según tipo y peso;
+        :Crear registro de reciclaje;
+        :Actualizar historial del usuario;
+
+        |Usuario|
+        :Recibir confirmación de actividad registrada;
+    else (No)
+        |EcoPoints (Negocio)|
+        :Mostrar mensaje "Evidencia inválida";
+        |Usuario|
+        :Registro fallido;
+        stop
+    endif
+
+else (No)
+    |EcoPoints (Negocio)|
+    :Mostrar mensaje "Punto no válido";
+    |Usuario|
+    :Registro fallido;
+    stop
+endif
+
+stop
+@enduml

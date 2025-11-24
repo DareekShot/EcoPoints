@@ -1,0 +1,43 @@
+@startuml ""
+autonumber
+
+actor Empresa
+boundary PantallaRecompensa
+control ControladorRecompensa
+control AplicacionRecompensa
+database RepositorioRecompensa
+
+Empresa -> PantallaRecompensa : eliminarRecompensa(id)
+activate PantallaRecompensa
+
+PantallaRecompensa -> ControladorRecompensa : eliminarRecompensa(id)
+activate ControladorRecompensa
+
+ControladorRecompensa -> AplicacionRecompensa : eliminar(id)
+activate AplicacionRecompensa
+
+AplicacionRecompensa -> RepositorioRecompensa : borrar(id)
+activate RepositorioRecompensa
+
+alt Error al eliminar
+    RepositorioRecompensa --> AplicacionRecompensa : error
+    AplicacionRecompensa --> ControladorRecompensa : errorInterno
+    ControladorRecompensa --> PantallaRecompensa : mostrarError("No se pudo eliminar")
+    PantallaRecompensa --> Empresa : eliminacionFallida
+    deactivate RepositorioRecompensa
+    return
+else OK
+    RepositorioRecompensa --> AplicacionRecompensa : eliminado
+end
+deactivate RepositorioRecompensa
+
+AplicacionRecompensa --> ControladorRecompensa : eliminacionExitosa
+deactivate AplicacionRecompensa
+
+ControladorRecompensa --> PantallaRecompensa : confirmarEliminacion
+deactivate ControladorRecompensa
+
+PantallaRecompensa --> Empresa : recompensaEliminada
+deactivate PantallaRecompensa
+
+@enduml

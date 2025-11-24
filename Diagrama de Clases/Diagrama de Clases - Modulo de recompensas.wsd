@@ -1,0 +1,44 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class premio {
+  +id_premio: int
+  +nombre: string
+  +descripcion: string
+  +costo_puntos: int
+  +stock: int
+  +categoria: string
+}
+
+class empresa {
+  +id_empresa: int
+  +nombre: string
+  +ruc: string
+  +direccion: string
+}
+
+class usuario {
+  +id_usuario: int
+  +nombre: string
+  +correo: string
+  +puntos_acumulados: int
+}
+
+class canje {
+  +id_canje: int
+  +codigo_canje: string
+  +fecha: date
+  +estado: string
+}
+
+class comprobante {
+  +id_comprobante: int
+  +codigo_qr: string
+  +fecha_emision: date
+}
+
+usuario "1" --> "0..*" canje : realiza >
+canje "1" --> "1" premio : canjea >
+empresa "1" --> "0..*" premio : ofrece >
+canje "1" --> "1" comprobante : genera >
+@enduml

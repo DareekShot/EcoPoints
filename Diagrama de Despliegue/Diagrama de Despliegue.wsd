@@ -1,0 +1,56 @@
+@startuml
+' Diagrama de Despliegue (FIG-DEP1)
+title Diagrama de Despliegue - EcoPoints (FIG-DEP1)
+
+skinparam rectangle {
+  BackgroundColor<<cloud>> #E8F5E9
+  BorderColor<<cloud>> #4CAF50
+}
+skinparam databaseBackgroundColor #FFFDE7
+skinparam databaseBorderColor #FBC02D
+
+'📱 Dispositivos de Usuarios
+node "Smartphone del Usuario" as Mobile <<device>> {
+  component "App EcoPoints\n(Frontend Mobile)" as AppMobile
+}
+
+node "Computadora del Negocio" as Desktop <<device>> {
+  component "Web EcoPoints\n(Frontend Web)" as AppWeb
+}
+
+'☁️ Servidor principal
+node "Servidor de Aplicación\n(Cloud - AWS / GCP / Azure)" as Server <<cloud>> {
+  component "EcoPoints API\nMonolito Modular" as API
+}
+
+'🗄️ Base de Datos
+database "PostgreSQL\n(Base de Datos Relacional)" as DB
+
+'🖼️ Storage de Evidencias
+node "Object Storage\n(S3 / Firebase Storage)" as Storage <<cloud>>
+
+'📧 Servicio de Correos
+node "Email Provider\n(SendGrid / SMTP)" as Email <<cloud>>
+
+'🤝 Conexiones
+AppMobile --> API : HTTPS/JSON
+AppWeb --> API : HTTPS/JSON
+
+API --> DB : JDBC/SSL (Consultas y transacciones)
+API --> Storage : Upload evidencias\n(Imágenes de reciclaje)
+API --> Email : Notificaciones\n(Recuperación, confirmación)
+
+' Comentario técnico extra
+note bottom of API
+  Comunicación síncrona REST (HTTPS)
+  Evidencias > 3MB se manejan asincrónicamente (cola/executor)
+end note
+
+legend right
+  FIG-DEP1: Diagrama de Despliegue EcoPoints
+  API = Servidor Monolito Modular
+  DB = Persistencia de datos
+  Storage = Evidencias de reciclaje
+endlegend
+
+@enduml

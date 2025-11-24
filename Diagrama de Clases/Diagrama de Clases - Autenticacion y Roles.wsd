@@ -1,0 +1,45 @@
+@startuml
+title FIG-CLS-AUTH — Diagrama de Clases (snake_case)
+
+skinparam classAttributeIconSize 0
+skinparam classFontName Arial
+skinparam classFontSize 13
+skinparam shadowing true
+
+package "auth_module" {
+
+  class Usuario {
+    +id_usuario
+    +nombre
+    +correo
+    +contrasena_hash
+    +fecha_creacion
+  }
+
+  class Rol {
+    +id_rol
+    +nombre_rol
+    +descripcion
+  }
+
+  class Sesion {
+    +id_sesion
+    +token
+    +fecha_inicio
+    +fecha_expiracion
+  }
+
+  class RecuperacionCuenta {
+    +id_recuperacion
+    +correo_envio
+    +token_recuperacion
+    +fecha_solicitud
+    +fecha_expiracion
+  }
+}
+
+Usuario "1" -- "1" Rol : tiene >
+Usuario "1" -- "0..*" Sesion : inicia >
+Usuario "1" -- "0..1" RecuperacionCuenta : solicita >
+
+@enduml

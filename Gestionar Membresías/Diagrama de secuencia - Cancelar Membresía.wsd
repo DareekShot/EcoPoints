@@ -1,0 +1,52 @@
+@startuml ""
+autonumber
+
+actor Usuario
+actor Empresa
+boundary PantallaCancelar
+control ControladorMembresia
+control AplicacionMembresia
+database RepositorioMembresia
+
+Usuario -> PantallaCancelar : cancelarMembresia()
+Empresa -> PantallaCancelar : cancelarMembresia()
+activate PantallaCancelar
+
+PantallaCancelar -> ControladorMembresia : cancelarMembresia(cliente)
+activate ControladorMembresia
+
+ControladorMembresia -> AplicacionMembresia : procesarCancelacion(cliente)
+activate AplicacionMembresia
+
+AplicacionMembresia -> RepositorioMembresia : obtenerSuscripcion(cliente)
+activate RepositorioMembresia
+RepositorioMembresia --> AplicacionMembresia : suscripcion
+deactivate RepositorioMembresia
+
+AplicacionMembresia -> RepositorioMembresia : actualizarEstado(cliente, "Cancelado")
+activate RepositorioMembresia
+
+alt Error al actualizar
+    RepositorioMembresia --> AplicacionMembresia : error
+    AplicacionMembresia --> ControladorMembresia : errorInterno
+    ControladorMembresia --> PantallaCancelar : mostrarError("No se pudo cancelar la membresía")
+    PantallaCancelar --> Usuario : cancelacionFallida
+    PantallaCancelar --> Empresa : cancelacionFallida
+    deactivate RepositorioMembresia
+    return
+else Éxito
+    RepositorioMembresia --> AplicacionMembresia : estadoActualizado
+end
+deactivate RepositorioMembresia
+
+AplicacionMembresia --> ControladorMembresia : cancelacionExitosa
+deactivate AplicacionMembresia
+
+ControladorMembresia --> PantallaCancelar : mostrarConfirmacion
+deactivate ControladorMembresia
+
+PantallaCancelar --> Usuario : membresiaCancelada
+PantallaCancelar --> Empresa : membresiaCancelada
+deactivate PantallaCancelar
+
+@enduml

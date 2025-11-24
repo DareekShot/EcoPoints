@@ -1,0 +1,80 @@
+@startuml ""
+|Empresa|
+start
+:Acceder al módulo de Recompensas;
+
+if (¿Publicar recompensa?) then (Sí)
+    :Ingresar datos de la recompensa;
+    
+    |EcoPoints (Negocio)|
+    :Registrar recompensa como "Pendiente";
+
+    |Administrador EcoPoints|
+    :Revisar recompensa;
+
+    if (¿Aprobar recompensa?) then (Sí)
+        |EcoPoints (Negocio)|
+        :Cambiar estado a "Aprobada";
+    else (No)
+        |EcoPoints (Negocio)|
+        :Rechazar recompensa;
+        |Empresa|
+        :Notificación de rechazo;
+        stop
+    endif
+
+elseif (¿Editar recompensa?) then (Sí)
+    |Empresa|
+    :Seleccionar recompensa;
+    :Modificar datos;
+
+    |EcoPoints (Negocio)|
+    :Actualizar información;
+
+elseif (¿Eliminar recompensa?) then (Sí)
+    |Empresa|
+    :Seleccionar recompensa;
+
+    |EcoPoints (Negocio)|
+    :Eliminar recompensa;
+
+endif
+
+|Usuario|
+if (¿Canjear recompensa?) then (Sí)
+    :Seleccionar recompensa;
+    
+    |EcoPoints (Negocio)|
+    :Verificar puntos del usuario;
+    if (¿Puntos suficientes?) then (Sí)
+        :Registrar canje como "Pendiente de validación";
+
+        |Administrador EcoPoints|
+        :Validar canje;
+
+        if (Canje válido?) then (Sí)
+            |EcoPoints (Negocio)|
+            :Confirmar canje;
+        else (No)
+            |EcoPoints (Negocio)|
+            :Rechazar canje;
+            |Usuario|
+            :Notificación de rechazo;
+            stop
+        endif
+
+    else (No)
+        |EcoPoints (Negocio)|
+        :Mostrar mensaje "Puntos insuficientes";
+        |Usuario|
+        :No se puede canjear;
+        stop
+    endif
+
+endif
+
+|Usuario|
+:Recibir confirmación final;
+
+stop
+@enduml

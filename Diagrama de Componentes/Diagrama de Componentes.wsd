@@ -1,0 +1,118 @@
+@startuml
+' Diagrama de Componentes - EcoPoints (FIG-COMP1)
+skinparam componentStyle uml2
+skinparam linetype ortho
+left to right direction
+title Diagrama de Componentes - EcoPoints (FIG-COMP1)
+
+' Contrato / Interfaz pública
+interface "REST Contract" as Contract
+
+' API (entrypoint)
+component "EcoPoints REST API" as API {
+  
+  ' Bounded Context: Identity & Auth
+  component "BC_Auth: Identity & Auth" as BC_Auth {
+    component "Auth_Interface" as Auth_Interface
+    component "Auth_App" as Auth_App
+    component "Auth_Domain" as Auth_Domain
+    component "Auth_Infra" as Auth_Infra
+  }
+
+  ' Bounded Context: Reciclaje (CORE)
+  component "BC_Reciclaje: Reciclaje & Puntos" as BC_Rec {
+    component "Rec_Interface" as Rec_Interface
+    component "Rec_App" as Rec_App
+    component "Rec_Domain" as Rec_Domain
+    component "Rec_Infra" as Rec_Infra
+  }
+
+  ' Bounded Context: Recompensas
+  component "BC_Recompensas: Recompensas & Canjes" as BC_Rew {
+    component "Rew_Interface" as Rew_Interface
+    component "Rew_App" as Rew_App
+    component "Rew_Domain" as Rew_Domain
+    component "Rew_Infra" as Rew_Infra
+  }
+
+  ' Bounded Context: Comunidad
+  component "BC_Comunidad: Comunidad" as BC_Com {
+    component "Com_Interface" as Com_Interface
+    component "Com_App" as Com_App
+    component "Com_Domain" as Com_Domain
+    component "Com_Infra" as Com_Infra
+  }
+
+  ' Bounded Context: Notificaciones
+  component "BC_Notificaciones: Notificaciones" as BC_Not {
+    component "Not_Interface" as Not_Interface
+    component "Not_App" as Not_App
+    component "Not_Domain" as Not_Domain
+    component "Not_Infra" as Not_Infra
+  }
+}
+
+' Recursos externos / infra
+database "Relational Database (PostgreSQL)" as DB <<external>>
+component "Object Storage (S3 / Firebase)" as ObjStorage <<external>>
+component "Email Provider (SendGrid / SMTP)" as EmailAPI <<external>>
+component "Payment Gateway (Simulated)" as PaymentAPI <<external>>
+
+' Relacionamientos generales
+API --> Contract : "exposes endpoints"
+
+' API -> módulos (controllers)
+API --> Auth_Interface : "/auth/*"
+API --> Rec_Interface  : "/reciclaje/*"
+API --> Rew_Interface  : "/rewards/*"
+API --> Com_Interface  : "/community/*"
+API --> Not_Interface  : "/notifications/*"
+
+' Capas internas: interface -> application -> domain -> infra
+Auth_Interface ..> Auth_App
+Auth_App ..> Auth_Domain
+Auth_App ..> Auth_Infra
+
+Rec_Interface ..> Rec_App
+Rec_App ..> Rec_Domain
+Rec_App ..> Rec_Infra
+
+Rew_Interface ..> Rew_App
+Rew_App ..> Rew_Domain
+Rew_App ..> Rew_Infra
+
+Com_Interface ..> Com_App
+Com_App ..> Com_Domain
+Com_App ..> Com_Infra
+
+Not_Interface ..> Not_App
+Not_App ..> Not_Domain
+Not_App ..> Not_Infra
+
+' Infra -> recursos externos
+Auth_Infra ..> DB : "persist users, memberships"
+Rec_Infra  ..> DB : "persist registros_reciclaje, puntos"
+Rew_Infra  ..> DB : "persist rewards, canjes"
+Com_Infra  ..> DB : "persist posts, comments"
+Not_Infra  ..> EmailAPI : "send emails"
+Rec_Infra  ..> ObjStorage : "upload evidences (images)"
+Rew_Infra  ..> PaymentAPI : "simulate payments / subscriptions"
+
+' notas (opcional)
+note right of Rec_Infra
+  Evidence upload:
+  - small files: synchronous
+  - large files: asynchronous (background job)
+end note
+
+note left of API
+  Communication: RESTful HTTPS (synchronous)\nJSON payloads
+end note
+
+legend right
+  CMP = Component
+  BC_ = Bounded Context (module)
+  FIG-COMP1 = Diagrama de componentes
+endlegend
+
+@enduml

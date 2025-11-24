@@ -1,0 +1,95 @@
+@startuml ""
+autonumber
+
+actor Usuario
+actor PuntoReciclaje
+boundary PantallaReciclaje
+control ControladorReciclaje
+control AplicacionReciclaje
+database RepositorioReciclaje
+entity EntidadReciclaje
+entity EntidadPuntos
+
+'-----------------------
+' INICIO DEL PROCESO
+'-----------------------
+Usuario -> PantallaReciclaje : registrarMaterial(tipo, peso)
+activate PantallaReciclaje
+
+PantallaReciclaje -> ControladorReciclaje : registrarMaterial(tipo, peso)
+activate ControladorReciclaje
+
+ControladorReciclaje -> AplicacionReciclaje : procesarRegistro(tipo, peso, usuario)
+activate AplicacionReciclaje
+
+AplicacionReciclaje -> RepositorioReciclaje : validarPuntoEntrega(usuario)
+activate RepositorioReciclaje
+RepositorioReciclaje --> AplicacionReciclaje : puntoValido
+deactivate RepositorioReciclaje
+
+'-----------------------
+' SUBIR EVIDENCIA
+'-----------------------
+Usuario -> PantallaReciclaje : subirEvidencia(foto)
+PantallaReciclaje -> ControladorReciclaje : subirEvidencia(foto)
+ControladorReciclaje -> AplicacionReciclaje : validarEvidencia(foto)
+
+alt Evidencia válida
+    AplicacionReciclaje --> ControladorReciclaje : evidenciaAprobada
+else Evidencia rechazada
+    AplicacionReciclaje --> ControladorReciclaje : evidenciaRechazada
+    ControladorReciclaje --> PantallaReciclaje : mostrarError("Evidencia inválida")
+    PantallaReciclaje --> Usuario : registroFallido
+    deactivate AplicacionReciclaje
+    deactivate ControladorReciclaje
+    deactivate PantallaReciclaje
+    return
+end
+
+'-----------------------
+' CALCULAR PUNTOS
+'-----------------------
+AplicacionReciclaje -> EntidadPuntos : calcular(tipo, peso)
+activate EntidadPuntos
+EntidadPuntos --> AplicacionReciclaje : puntosCalculados
+deactivate EntidadPuntos
+
+'-----------------------
+' CREACIÓN DEL OBJETO RECICLAJE
+'-----------------------
+AplicacionReciclaje -> EntidadReciclaje : crear(tipo, peso, usuario, foto, puntosCalculados)
+activate EntidadReciclaje
+EntidadReciclaje --> AplicacionReciclaje : objetoReciclaje
+deactivate EntidadReciclaje
+
+'-----------------------
+' GUARDAR REGISTRO
+'-----------------------
+AplicacionReciclaje -> RepositorioReciclaje : guardar(objetoReciclaje)
+activate RepositorioReciclaje
+
+alt Error al guardar
+    RepositorioReciclaje --> AplicacionReciclaje : error
+    AplicacionReciclaje --> ControladorReciclaje : errorInterno
+    ControladorReciclaje --> PantallaReciclaje : mostrarError("No se pudo registrar la actividad")
+    PantallaReciclaje --> Usuario : registroFallido
+    deactivate RepositorioReciclaje
+    return
+else Registro exitoso
+    RepositorioReciclaje --> AplicacionReciclaje : registroGuardado
+end
+deactivate RepositorioReciclaje
+
+'-----------------------
+' CONFIRMACIÓN
+'-----------------------
+AplicacionReciclaje --> ControladorReciclaje : registroExitoso
+deactivate AplicacionReciclaje
+
+ControladorReciclaje --> PantallaReciclaje : mostrarConfirmacion
+deactivate ControladorReciclaje
+
+PantallaReciclaje --> Usuario : actividadRegistrada
+deactivate PantallaReciclaje
+
+@enduml

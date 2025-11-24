@@ -1,0 +1,55 @@
+@startuml ""
+|Cliente|
+start
+:Acceder al módulo de Membresías;
+
+if (¿Suscribirse a un plan?) then (Sí)
+    :Seleccionar plan;
+elseif (¿Cambiar plan?) then (Sí)
+    :Seleccionar nuevo plan;
+elseif (¿Cancelar membresía?) then (Sí)
+    :Solicitar cancelación;
+else (Salir)
+    stop
+endif
+
+|EcoPoints (Negocio)|
+if (Acción = Suscripción) then (Suscripción)
+    :Verificar disponibilidad del plan;
+
+    |Pasarela de Pago|
+    :Procesar pago;
+
+    |EcoPoints (Negocio)|
+    if (Pago aprobado?) then (Sí)
+        :Registrar suscripción;
+    else (No)
+        :Mostrar mensaje "Pago rechazado";
+        stop
+    endif
+
+elseif (Acción = Cambio de plan) then (Cambio)
+    :Obtener plan actual;
+
+    |Pasarela de Pago|
+    :Procesar pago adicional;
+
+    |EcoPoints (Negocio)|
+    if (Pago aprobado?) then (Sí)
+        :Actualizar plan;
+    else (No)
+        :Mostrar mensaje "Pago adicional rechazado";
+        stop
+    endif
+
+elseif (Acción = Cancelación) then (Cancelación)
+    :Obtener suscripción actual;
+    :Actualizar estado a "Cancelado";
+
+endif
+
+|Cliente|
+:Recibir confirmación;
+
+stop
+@enduml
